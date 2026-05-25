@@ -60,7 +60,7 @@ Irrelevant apps are automatically excluded from the list.
 
 ## Installation
 
-1. Download the latest `MAUS-X.X.dmg` from [Releases](https://github.com/nauticjp/MAUS/releases/latest)
+1. Download the latest `MAUS-1.0.dmg` from [Releases](https://github.com/nauticjp/MAUS/releases/latest)
 2. Open the DMG and drag `MAUS.app` to your `/Applications` folder
 3. Launch `MAUS.app` — the icon will appear in your menu bar
 

@@ -60,7 +60,7 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 
 ## インストール
 
-1. [Releases](https://github.com/nauticjp/MAUS/releases/latest) から最新の `MAUS-X.X.dmg` をダウンロード
+1. [Releases](https://github.com/nauticjp/MAUS/releases/latest) から最新の `MAUS-1.0.dmg` をダウンロード
 2. DMG を開いて `MAUS.app` を `/Applications` フォルダにドラッグ
 3. `MAUS.app` を起動 → メニューバーにアイコンが表示されます
 
