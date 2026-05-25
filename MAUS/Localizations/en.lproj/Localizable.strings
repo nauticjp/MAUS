@@ -1,0 +1,157 @@
+/* Menu bar label: no updates */
+"status.idle" = "All up to date";
+
+/* Menu bar label: checking */
+"status.checking" = "Checking…";
+
+/* Popover header title */
+"header.title" = "Mac App Update Supporter";
+
+/* Popover header subtitle: checking in progress */
+"header.subtitle.checking" = "Checking…";
+
+/* Popover header subtitle: all up to date. %@ = time string e.g. "14:30" */
+"header.subtitle.uptodate" = "Checked at %@ — All up to date";
+
+/* Popover header subtitle: updates available. %1$@ = time, %2$d = count */
+"header.subtitle.updates" = "Checked at %1$@ — %2$d available";
+
+/* Empty state message */
+"empty.title" = "All apps are up to date";
+
+/* Footer: check now button */
+"footer.checkNow" = "Check Now";
+
+/* Footer: quit button */
+"footer.quit" = "Quit";
+
+/* Footer: all apps button. %d = total count */
+"footer.allApps" = "All %d apps";
+
+/* All apps panel title */
+"alert.allApps.title" = "Installed Apps";
+
+/* Filter: all */
+"filter.all" = "All";
+
+/* Filter: updates available */
+"filter.updates" = "Updates";
+
+/* Filter: self-managed */
+"filter.selfManaged" = "Self-managed";
+
+/* Filter: unsupported */
+"filter.unsupported" = "Unsupported";
+
+/* Status badge: update available */
+"badge.updateAvailable" = "Update";
+
+/* Status badge: up to date */
+"badge.upToDate" = "Up to date";
+
+/* Status badge: self-managed updater */
+"badge.selfManaged" = "Self-managed";
+
+/* Status badge: unsupported */
+"badge.unsupported" = "Unsupported";
+
+/* Alert dismiss button */
+"alert.ok" = "OK";
+
+/* Notification title. %d = count */
+"notification.title" = "%d updates available";
+
+/* Update source badge: App Store */
+"source.appStore" = "App Store";
+
+/* Update source badge: Sparkle framework */
+"source.sparkle" = "Sparkle";
+
+/* Update source badge: Homebrew Cask */
+"source.homebrewCask" = "Homebrew Cask";
+
+/* Update source badge: Web check */
+"source.website" = "Web";
+
+/* Open button on each update row */
+"row.open" = "Open";
+
+/* Release Notes button label (short) */
+"row.releaseNotes.label" = "Notes";
+
+/* Snooze button tooltip on each update row */
+"row.defer.help" = "Snooze";
+
+/* Snooze button label (short) */
+"row.defer.label" = "Later";
+
+/* Release Notes button tooltip on each update row */
+"row.releaseNotes.help" = "View Release Notes";
+
+/* Snooze submenu: 1 day */
+"row.defer.1day" = "Snooze for 1 Day";
+
+/* Snooze submenu: 1 week */
+"row.defer.1week" = "Snooze for 1 Week";
+
+/* Settings: section headers */
+"settings.section.interval"      = "Check Interval";
+"settings.section.launch"        = "Launch";
+"settings.section.notifications" = "Notifications";
+"settings.section.buttons"       = "Button Visibility";
+"settings.section.selfManaged"   = "Self-managed Apps (Bundle ID Prefix)";
+"settings.section.language"      = "Language";
+
+/* Settings: interval picker */
+"settings.interval.label" = "Interval";
+
+/* Settings: launch */
+"settings.launchAtLogin" = "Launch at Login";
+
+/* Settings: notifications */
+"settings.notifications.enable" = "Enable Update Notifications";
+
+/* Settings: button visibility */
+"settings.showReleaseNotesButton" = "Show Release Notes Button";
+"settings.showSnoozeButton"       = "Show Snooze Button";
+
+/* Settings: self-managed */
+"settings.selfManaged.builtin" = "Built-in (read-only)";
+"settings.selfManaged.add"     = "Add";
+
+/* Settings: language */
+"settings.language.label"       = "Language";
+"settings.language.system"      = "System Default";
+"settings.language.restartNote" = "Language change takes effect after restart";
+"settings.restartNow"           = "Restart Now";
+
+/* Settings: tab labels */
+"settings.tab.general"  = "General";
+"settings.tab.advanced" = "Advanced";
+
+/* Right-click context menu: Settings item */
+"menu.settings" = "Settings";
+
+/* Settings: MAUS self-update section header */
+"settings.section.mausUpdate" = "MAUS Updates";
+
+/* Settings: check for MAUS updates button */
+"settings.checkForUpdates" = "Check for Updates";
+
+/* Settings: MAUS is up to date. %@ = current version */
+"settings.mausUpToDate" = "You're up to date (v%@)";
+
+/* Settings: MAUS update available. %@ = new version */
+"settings.mausUpdateAvailable" = "v%@ is available";
+
+/* Settings: failed to check for MAUS updates */
+"settings.mausUpdateError" = "Could not check for updates";
+
+/* Badge tooltip: App Store badge */
+"badge.appStore.help" = "Open Mac App Store";
+
+/* Badge tooltip: self-managed updater. %@ = updater name e.g. "Adobe CC" */
+"badge.selfManaged.help" = "Open %@";
+
+/* Tooltip: click icon/name to open the app */
+"card.open.help" = "Click to open the app";

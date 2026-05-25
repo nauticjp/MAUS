@@ -1,0 +1,114 @@
+/* Menu bar label: no updates */
+"status.idle" = "Aktuell";
+
+/* Menu bar label: checking */
+"status.checking" = "Wird geprüft …";
+
+/* Popover header title */
+"header.title" = "MAUS";
+
+/* Popover header subtitle: checking in progress */
+"header.subtitle.checking" = "Wird geprüft …";
+
+/* Popover header subtitle: all up to date. %@ = time string e.g. "14:30" */
+"header.subtitle.uptodate" = "Geprüft um %@ – Alles aktuell";
+
+/* Popover header subtitle: updates available. %1$@ = time, %2$d = count */
+"header.subtitle.updates" = "Geprüft um %1$@ – %2$d verfügbar";
+
+/* Empty state message */
+"empty.title" = "Alle Apps sind aktuell";
+
+/* Footer: check now button */
+"footer.checkNow" = "Jetzt prüfen";
+
+/* Footer: quit button */
+"footer.quit" = "Beenden";
+
+/* Footer: not-monitored count. %d = count */
+"footer.monitored" = "Überwacht: %d";
+"alert.monitored.title" = "Überwachte Apps (%d)";
+"alert.monitored.body" = "Updates werden automatisch über App Store, Sparkle oder Homebrew Cask geprüft.";
+
+"footer.notMonitored" = "Nicht unterstützt: %d";
+
+/* Footer: self-managed count. %d = count */
+"footer.selfManaged" = "Selbstverwaltet: %d";
+
+/* Self-managed alert title. %d = count */
+"alert.selfManaged.title" = "Selbstverwaltete Apps (%d)";
+
+/* Self-managed alert body */
+"alert.selfManaged.body" = "Diese Apps haben eigene Updater wie Microsoft AutoUpdate oder Creative Cloud. Gefundene Updates erscheinen in der Hauptliste.";
+
+/* Not-monitored alert title. %d = count */
+"alert.unchecked.title" = "Nicht überwachte Apps (%d)";
+
+/* Not-monitored alert body */
+"alert.unchecked.body" = "Updates können nicht automatisch geprüft werden. Öffne jede App zur manuellen Prüfung.\n\n%@";
+
+/* Alert dismiss button */
+"alert.ok" = "OK";
+
+/* Notification title. %d = count */
+"notification.title" = "%d Updates verfügbar";
+
+/* Update source badge: App Store */
+"source.appStore" = "App Store";
+
+/* Update source badge: Sparkle framework */
+"source.sparkle" = "Sparkle";
+
+/* Update source badge: Homebrew Cask */
+"source.homebrewCask" = "Homebrew Cask";
+
+/* Update source badge: Web check */
+"source.website" = "Web";
+
+/* Open button on each update row */
+"row.open" = "Öffnen";
+
+/* Snooze button tooltip on each update row */
+"row.defer.help" = "Schlummern";
+
+/* Snooze submenu: 1 day */
+"row.defer.1day" = "1 Tag schlummern";
+
+/* Snooze submenu: 1 week */
+"row.defer.1week" = "1 Woche schlummern";
+
+/* Settings: section headers */
+"settings.section.interval"      = "Prüfintervall";
+"settings.section.launch"        = "Start";
+"settings.section.notifications" = "Benachrichtigungen";
+"settings.section.selfManaged"   = "Selbstverwaltete Apps (Bundle-ID-Präfix)";
+"settings.section.language"      = "Sprache";
+
+/* Settings: interval picker */
+"settings.interval.label" = "Intervall";
+
+/* Settings: launch */
+"settings.launchAtLogin" = "Bei Anmeldung starten";
+
+/* Settings: notifications */
+"settings.notifications.enable" = "Update-Benachrichtigungen aktivieren";
+
+/* Settings: self-managed */
+"settings.selfManaged.builtin" = "Integriert (nicht änderbar)";
+"settings.selfManaged.add"     = "Hinzufügen";
+
+/* Settings: language */
+"settings.language.label"       = "Sprache";
+"settings.language.system"      = "Systemstandard";
+"settings.language.restartNote" = "Sprachänderung wird nach Neustart wirksam";
+"settings.restartNow"           = "Jetzt neu starten";
+
+/* Settings: tab labels */
+"settings.tab.general"  = "Allgemein";
+"settings.tab.advanced" = "Erweitert";
+
+/* Right-click context menu: Settings item */
+"menu.settings" = "Einstellungen";
+
+/* Tooltip: click icon/name to open the app */
+"card.open.help" = "Klicken, um die App zu öffnen";

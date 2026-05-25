@@ -1,0 +1,109 @@
+/* Menu bar label: no updates */
+"status.idle" = "已是最新";
+
+/* Menu bar label: checking */
+"status.checking" = "检查中…";
+
+/* Popover header title */
+"header.title" = "MAUS";
+
+/* Popover header subtitle: checking in progress */
+"header.subtitle.checking" = "正在检查…";
+
+/* Popover header subtitle: all up to date. %@ = time string e.g. "14:30" */
+"header.subtitle.uptodate" = "%@ 已检查 — 全部为最新";
+
+/* Popover header subtitle: updates available. %1$@ = time, %2$d = count */
+"header.subtitle.updates" = "%1$@ 已检查 — %2$d 个可用";
+
+/* Empty state message */
+"empty.title" = "所有应用均为最新";
+
+/* Footer: check now button */
+"footer.checkNow" = "立即检查";
+
+/* Footer: quit button */
+"footer.quit" = "退出";
+
+/* Footer: not-monitored count. %d = count */
+"footer.monitored" = "已监控：%d";
+"alert.monitored.title" = "已监控应用（%d 个）";
+"alert.monitored.body" = "通过 App Store、Sparkle 或 Homebrew Cask 自动检查更新。";
+
+"footer.notMonitored" = "不支持：%d";
+
+"footer.selfManaged" = "自管理：%d";
+"alert.selfManaged.title" = "自管理应用（%d 个）";
+"alert.selfManaged.body" = "这些应用拥有独立的更新程序，如 Microsoft AutoUpdate 或 Creative Cloud。发现更新时将显示在主列表中。";
+
+/* Not-monitored alert title. %d = count */
+"alert.unchecked.title" = "未监控的应用（%d 个）";
+
+/* Not-monitored alert body */
+"alert.unchecked.body" = "无法自动检查更新。请打开各应用手动检查。\n\n%@";
+
+/* Alert dismiss button */
+"alert.ok" = "好";
+
+/* Notification title. %d = count */
+"notification.title" = "%d 个更新可用";
+
+/* Update source badge: App Store */
+"source.appStore" = "App Store";
+
+/* Update source badge: Sparkle framework */
+"source.sparkle" = "Sparkle";
+
+/* Update source badge: Homebrew Cask */
+"source.homebrewCask" = "Homebrew Cask";
+
+/* Update source badge: Web check */
+"source.website" = "Web";
+
+/* Open button on each update row */
+"row.open" = "打开";
+
+/* Snooze button tooltip on each update row */
+"row.defer.help" = "推迟";
+
+/* Snooze submenu: 1 day */
+"row.defer.1day" = "推迟 1 天";
+
+/* Snooze submenu: 1 week */
+"row.defer.1week" = "推迟 1 周";
+
+/* Settings: section headers */
+"settings.section.interval"      = "检查间隔";
+"settings.section.launch"        = "启动";
+"settings.section.notifications" = "通知";
+"settings.section.selfManaged"   = "自管理应用（Bundle ID 前缀）";
+"settings.section.language"      = "语言";
+
+/* Settings: interval picker */
+"settings.interval.label" = "间隔";
+
+/* Settings: launch */
+"settings.launchAtLogin" = "登录时自动启动";
+
+/* Settings: notifications */
+"settings.notifications.enable" = "启用更新通知";
+
+/* Settings: self-managed */
+"settings.selfManaged.builtin" = "内置（只读）";
+"settings.selfManaged.add"     = "添加";
+
+/* Settings: language */
+"settings.language.label"       = "语言";
+"settings.language.system"      = "跟随系统";
+"settings.language.restartNote" = "语言更改将在重启后生效";
+"settings.restartNow"           = "立即重启";
+
+/* Settings: tab labels */
+"settings.tab.general"  = "通用";
+"settings.tab.advanced" = "高级";
+
+/* Right-click context menu: Settings item */
+"menu.settings" = "设置";
+
+/* Tooltip: click icon/name to open the app */
+"card.open.help" = "点击打开应用";

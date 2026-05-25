@@ -1,0 +1,157 @@
+/* Menu bar label: no updates */
+"status.idle" = "最新";
+
+/* Menu bar label: checking */
+"status.checking" = "確認中…";
+
+/* Popover header title */
+"header.title" = "Mac App Update Supporter";
+
+/* Popover header subtitle: checking in progress */
+"header.subtitle.checking" = "確認中…";
+
+/* Popover header subtitle: all up to date. %@ = time string e.g. "14:30" */
+"header.subtitle.uptodate" = "%@ 確認 — すべて最新";
+
+/* Popover header subtitle: updates available. %1$@ = time, %2$d = count */
+"header.subtitle.updates" = "%1$@ 確認 — %2$d 件が利用可能";
+
+/* Empty state message */
+"empty.title" = "すべて最新です";
+
+/* Footer: check now button */
+"footer.checkNow" = "今すぐ確認";
+
+/* Footer: quit button */
+"footer.quit" = "終了";
+
+/* Footer: all apps button. %d = total count */
+"footer.allApps" = "全 %d 件";
+
+/* All apps panel title */
+"alert.allApps.title" = "インストール済みアプリ";
+
+/* Filter: all */
+"filter.all" = "全て";
+
+/* Filter: updates available */
+"filter.updates" = "更新あり";
+
+/* Filter: self-managed */
+"filter.selfManaged" = "独自管理";
+
+/* Filter: unsupported */
+"filter.unsupported" = "未対応";
+
+/* Status badge: update available */
+"badge.updateAvailable" = "更新あり";
+
+/* Status badge: up to date */
+"badge.upToDate" = "最新";
+
+/* Status badge: self-managed updater */
+"badge.selfManaged" = "独自管理";
+
+/* Status badge: unsupported */
+"badge.unsupported" = "未対応";
+
+/* Alert dismiss button */
+"alert.ok" = "OK";
+
+/* Notification title. %d = count */
+"notification.title" = "%d 件のアップデートがあります";
+
+/* Update source badge: App Store */
+"source.appStore" = "App Store";
+
+/* Update source badge: Sparkle framework */
+"source.sparkle" = "Sparkle";
+
+/* Update source badge: Homebrew Cask */
+"source.homebrewCask" = "Homebrew Cask";
+
+/* Update source badge: Web check */
+"source.website" = "Web";
+
+/* Open button on each update row */
+"row.open" = "開く";
+
+/* Release Notes button label (short) */
+"row.releaseNotes.label" = "ノート";
+
+/* Snooze button tooltip on each update row */
+"row.defer.help" = "スヌーズ";
+
+/* Snooze button label (short) */
+"row.defer.label" = "後で";
+
+/* Release Notes button tooltip on each update row */
+"row.releaseNotes.help" = "リリースノートを見る";
+
+/* Snooze submenu: 1 day */
+"row.defer.1day" = "1日スヌーズ";
+
+/* Snooze submenu: 1 week */
+"row.defer.1week" = "1週間スヌーズ";
+
+/* Settings: section headers */
+"settings.section.interval"      = "チェック間隔";
+"settings.section.launch"        = "起動";
+"settings.section.notifications" = "通知";
+"settings.section.buttons"       = "ボタン表示";
+"settings.section.selfManaged"   = "独自アップデーター管理アプリ（バンドル ID プレフィックス）";
+"settings.section.language"      = "言語";
+
+/* Settings: interval picker */
+"settings.interval.label" = "間隔";
+
+/* Settings: launch */
+"settings.launchAtLogin" = "ログイン時に自動起動";
+
+/* Settings: notifications */
+"settings.notifications.enable" = "更新通知を有効にする";
+
+/* Settings: button visibility */
+"settings.showReleaseNotesButton" = "リリースノートボタンを表示";
+"settings.showSnoozeButton"       = "スヌーズボタンを表示";
+
+/* Settings: self-managed */
+"settings.selfManaged.builtin" = "組み込み（変更不可）";
+"settings.selfManaged.add"     = "追加";
+
+/* Settings: language */
+"settings.language.label"       = "言語";
+"settings.language.system"      = "システムに従う";
+"settings.language.restartNote" = "言語変更はアプリ再起動後に反映されます";
+"settings.restartNow"           = "今すぐ再起動";
+
+/* Settings: tab labels */
+"settings.tab.general"  = "一般";
+"settings.tab.advanced" = "詳細";
+
+/* Right-click context menu: Settings item */
+"menu.settings" = "設定";
+
+/* Settings: MAUS self-update section header */
+"settings.section.mausUpdate" = "MAUS のアップデート";
+
+/* Settings: check for MAUS updates button */
+"settings.checkForUpdates" = "アップデートを確認";
+
+/* Settings: MAUS is up to date. %@ = current version */
+"settings.mausUpToDate" = "最新版です（v%@）";
+
+/* Settings: MAUS update available. %@ = new version */
+"settings.mausUpdateAvailable" = "v%@ が利用可能です";
+
+/* Settings: failed to check for MAUS updates */
+"settings.mausUpdateError" = "確認できませんでした";
+
+/* Badge tooltip: App Store badge */
+"badge.appStore.help" = "Mac App Store を開く";
+
+/* Badge tooltip: self-managed updater. %@ = updater name e.g. "Adobe CC" */
+"badge.selfManaged.help" = "%@ を開く";
+
+/* Tooltip: click icon/name to open the app */
+"card.open.help" = "クリックしてアプリを開く";
