@@ -1,40 +1,40 @@
 ---
-name: バグ報告 / Bug Report
-about: 不具合を報告する / Report a bug or unexpected behavior
+name: Bug Report / バグ報告
+about: Report a bug or unexpected behavior / 不具合を報告する
 title: "[Bug] "
 labels: bug
 assignees: nauticjp
 ---
 
-## 概要 / Summary
-<!-- 何が起きているか、一言で説明してください -->
+## Summary / 概要
 <!-- Briefly describe what is happening -->
+<!-- 何が起きているか、一言で説明してください -->
 
 
-## 再現手順 / Steps to Reproduce
+## Steps to Reproduce / 再現手順
 1. 
 2. 
 3. 
 
-## 期待される動作 / Expected Behavior
-<!-- 本来どうなるべきか -->
+## Expected Behavior / 期待される動作
+<!-- What should happen? / 本来どうなるべきか -->
 
 
-## 実際の動作 / Actual Behavior
-<!-- 実際に何が起きているか -->
+## Actual Behavior / 実際の動作
+<!-- What actually happens? / 実際に何が起きているか -->
 
 
-## 環境 / Environment
+## Environment / 環境
 
-| 項目 | 内容 |
-|------|------|
-| MAUS バージョン | v |
-| macOS バージョン | |
+| Item | Value |
+|------|-------|
+| MAUS Version | v |
+| macOS Version | |
 | CPU | Apple Silicon / Intel |
 
-## スクリーンショット / Screenshots
-<!-- あれば貼り付けてください / Attach if applicable -->
+## Screenshots / スクリーンショット
+<!-- Attach if applicable / あれば貼り付けてください -->
 
 
-## 補足 / Additional Context
-<!-- その他、参考になりそうな情報があれば -->
+## Additional Context / 補足
+<!-- Any other relevant information / その他、参考になりそうな情報があれば -->
