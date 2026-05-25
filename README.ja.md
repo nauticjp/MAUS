@@ -9,6 +9,26 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 
 ---
 
+## スクリーンショット
+
+<p align="center">
+  <img src="docs/screenshots/ja/notification.png" width="460" alt="更新検出時のシステム通知">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ja/popover.png" width="460" alt="更新一覧ポップオーバー">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ja/all-apps.png" width="700" alt="インストール済みアプリ一覧（110件）">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/ja/settings-general.png" width="340" alt="設定 — 一般">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ja/settings-advanced.png" width="340" alt="設定 — 詳細">
+</p>
+
+---
+
 ## 機能
 
 ### 更新の検出経路

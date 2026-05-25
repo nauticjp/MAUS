@@ -9,6 +9,26 @@ A macOS menu bar utility that automatically checks for updates across all your i
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/en/notification.png" width="460" alt="System notification when an update is found">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/en/popover.png" width="460" alt="Menu bar popover showing available updates">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/en/all-apps.png" width="700" alt="All Apps window showing 110 installed apps with tracking badges">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/en/settings-general.png" width="340" alt="Settings — General">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/en/settings-advanced.png" width="340" alt="Settings — Advanced">
+</p>
+
+---
+
 ## Features
 
 ### Update Detection Methods
