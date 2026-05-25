@@ -7,24 +7,8 @@ A macOS menu bar utility that automatically checks for updates across all your i
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
 
----
-
-## Screenshots
-
 <p align="center">
-  <img src="docs/screenshots/en/notification.png" width="460" alt="System notification when an update is found">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/en/popover.png" width="460" alt="Menu bar popover showing available updates">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/en/all-apps.png" width="700" alt="All Apps window showing 110 installed apps with tracking badges">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/en/settings-general.png" width="340" alt="Settings — General">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/en/settings-advanced.png" width="340" alt="Settings — Advanced">
+  <img src="docs/screenshots/en/notification.png" width="500" alt="System notification when an update is found">
 </p>
 
 ---
@@ -45,6 +29,10 @@ A macOS menu bar utility that automatically checks for updates across all your i
 ### Coverage Display
 
 The All Apps window shows a badge for each app indicating its tracking status.
+
+<p align="center">
+  <img src="docs/screenshots/en/all-apps.png" width="700" alt="All Apps window showing installed apps with tracking badges">
+</p>
 
 | Badge | Meaning |
 |-------|---------|
@@ -94,6 +82,10 @@ Irrelevant apps are automatically excluded from the list.
 
 ### Menu Bar Popover
 
+<p align="center">
+  <img src="docs/screenshots/en/popover.png" width="500" alt="Menu bar popover showing available updates">
+</p>
+
 | Action | Description |
 |--------|-------------|
 | Click icon | Show the updates popover |
@@ -112,6 +104,14 @@ Opened from the link at the bottom of the popover. Displays all scanned apps in 
 | All | Every scanned app |
 | Updates | Only apps with available updates |
 | Unsupported | Only apps with no tracking method found |
+
+### Settings
+
+<p align="center">
+  <img src="docs/screenshots/en/settings-general.png" width="340" alt="Settings — General">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/en/settings-advanced.png" width="340" alt="Settings — Advanced">
+</p>
 
 ---
 

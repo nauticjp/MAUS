@@ -7,24 +7,8 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue)
 ![Swift 6](https://img.shields.io/badge/Swift-6-orange)
 
----
-
-## スクリーンショット
-
 <p align="center">
-  <img src="docs/screenshots/ja/notification.png" width="460" alt="更新検出時のシステム通知">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/ja/popover.png" width="460" alt="更新一覧ポップオーバー">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/ja/all-apps.png" width="700" alt="インストール済みアプリ一覧（110件）">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/ja/settings-general.png" width="340" alt="設定 — 一般">
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/ja/settings-advanced.png" width="340" alt="設定 — 詳細">
+  <img src="docs/screenshots/ja/notification.png" width="500" alt="更新検出時のシステム通知">
 </p>
 
 ---
@@ -45,6 +29,10 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 ### カバレッジ表示
 
 全アプリ一覧では、各アプリの追跡状況をバッジで表示します。
+
+<p align="center">
+  <img src="docs/screenshots/ja/all-apps.png" width="700" alt="インストール済みアプリ一覧（110件）">
+</p>
 
 | バッジ | 意味 |
 |--------|------|
@@ -94,6 +82,10 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 
 ### メニューバーポップオーバー
 
+<p align="center">
+  <img src="docs/screenshots/ja/popover.png" width="500" alt="更新一覧ポップオーバー">
+</p>
+
 | 操作 | 内容 |
 |------|------|
 | アイコンをクリック | 更新一覧ポップオーバーを表示 |
@@ -112,6 +104,14 @@ macOS のメニューバーに常駐し、インストール済みアプリの�
 | すべて | スキャンした全アプリ |
 | 更新あり | 更新が検出されたアプリのみ |
 | 未対応 | 追跡方法が見つからないアプリのみ |
+
+### 設定
+
+<p align="center">
+  <img src="docs/screenshots/ja/settings-general.png" width="340" alt="設定 — 一般">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/ja/settings-advanced.png" width="340" alt="設定 — 詳細">
+</p>
 
 ---
 
