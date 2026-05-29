@@ -2,6 +2,17 @@
 
 [日本語版 (Japanese)](CHANGELOG.ja.md)
 
+## v1.1.1
+
+### Improvements
+- When an app matches a Homebrew Cask, treat the cask version as the authoritative latest and no longer consult the app's own Sparkle feed (which can advertise newer beta / pre-release builds). Sparkle is now used only for apps without a cask.
+- Use GitHub Releases only to lower the reported version when the cask is ahead of the actual release (never to raise it above the cask).
+- Detect Microsoft Office (Word / Excel / PowerPoint / Outlook / OneNote) and Teams updates directly from the Microsoft AutoUpdate manifest, so updates appear immediately instead of waiting for the Homebrew cask to catch up (compared against the app's build number).
+- Detect Adobe Acrobat / Acrobat Reader updates from Adobe's public ARM version manifest (other Creative Cloud apps remain self-managed, as Adobe provides no public manifest for them).
+
+### Fixes
+- Fixed BetterDisplay being flagged for a beta version (4.4.0) from its Sparkle feed when the stable cask version is 4.3.4
+
 ## v1.1.0
 
 ### Improvements

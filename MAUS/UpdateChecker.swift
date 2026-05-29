@@ -209,6 +209,67 @@ final class UpdateChecker: ObservableObject {
         ),
     ]
 
+    // MARK: - Microsoft AutoUpdate (MAU) manifest check
+
+    /// Microsoft AutoUpdate が参照する更新マニフェスト（officecdn の plist）で
+    /// 最新版を確認するための設定。Homebrew Cask は MAU より反映が遅れるため、
+    /// Office / Teams は MAU と同じ情報源を直接見て即時に検出する。
+    struct MAUCheckConfig: Sendable {
+        let bundleID:    String   // インストール済みアプリの bundle ID（完全一致）
+        let appID:       String   // MAU Application ID（例: "MSWD2019"）
+        let homepageURL: URL?
+    }
+
+    /// MAU マニフェストのベース URL（Production チャンネル）。
+    /// 実際のファイルは "\(base)/0409\(appID).xml"（0409 = en-US ロケール）。
+    static let mauManifestBase =
+        "https://officecdn.microsoft.com/pr/C1297A47-86C4-4C1F-97FA-950631F94777/MacAutoupdate"
+
+    /// MAU が管理する Microsoft アプリ。bundle ID → MAU Application ID。
+    /// マニフェストの "Update Version"（ビルド体系）を CFBundleVersion と比較する。
+    static let builtinMAUChecks: [MAUCheckConfig] = {
+        let officeNotes = URL(string: "https://learn.microsoft.com/officeupdates/update-history-office-for-mac")
+        return [
+            MAUCheckConfig(bundleID: "com.microsoft.Word",        appID: "MSWD2019", homepageURL: officeNotes),
+            MAUCheckConfig(bundleID: "com.microsoft.Excel",       appID: "XCEL2019", homepageURL: officeNotes),
+            MAUCheckConfig(bundleID: "com.microsoft.Powerpoint",  appID: "PPT32019", homepageURL: officeNotes),
+            MAUCheckConfig(bundleID: "com.microsoft.Outlook",     appID: "OPIM2019", homepageURL: officeNotes),
+            MAUCheckConfig(bundleID: "com.microsoft.onenote.mac", appID: "ONMC2019", homepageURL: officeNotes),
+            MAUCheckConfig(bundleID: "com.microsoft.teams2",      appID: "TEAMS21",
+                           homepageURL: URL(string: "https://www.microsoft.com/microsoft-teams/")),
+        ]
+    }()
+
+    // MARK: - Plain-text version manifest check
+
+    /// バージョン番号だけを返すプレーンテキスト URL から最新版を取得する設定。
+    /// 例) Adobe Acrobat は ARM マニフェスト
+    ///     https://armmf.adobe.com/.../current_version.txt が "26.001.21563" を返す。
+    struct VersionTextCheckConfig: Sendable {
+        let bundleID:        String   // インストール済みアプリの bundle ID（完全一致）
+        let url:             String   // バージョン文字列だけを返すエンドポイント
+        let homepageURL:     URL?
+        let releaseNotesURL: URL?
+    }
+
+    /// プレーンテキストのバージョンマニフェストで追跡するアプリ。
+    /// Adobe CC 本体（Photoshop 等）は公開マニフェストが無く認証必須のため対象外だが、
+    /// Acrobat / Reader は armmf.adobe.com に公開マニフェストがあり直接確認できる。
+    static let builtinVersionTextChecks: [VersionTextCheckConfig] = [
+        VersionTextCheckConfig(
+            bundleID:        "com.adobe.Acrobat.Pro",
+            url:             "https://armmf.adobe.com/arm-manifests/mac/AcrobatDC/acrobat/current_version.txt",
+            homepageURL:     URL(string: "https://helpx.adobe.com/acrobat/release-note/release-notes-acrobat-reader.html"),
+            releaseNotesURL: URL(string: "https://helpx.adobe.com/acrobat/release-note/release-notes-acrobat-reader.html")
+        ),
+        VersionTextCheckConfig(
+            bundleID:        "com.adobe.Reader",
+            url:             "https://armmf.adobe.com/arm-manifests/mac/AcrobatDC/reader/current_version.txt",
+            homepageURL:     URL(string: "https://helpx.adobe.com/acrobat/release-note/release-notes-acrobat-reader.html"),
+            releaseNotesURL: URL(string: "https://helpx.adobe.com/acrobat/release-note/release-notes-acrobat-reader.html")
+        ),
+    ]
+
     // MARK: - MAS lookup by numeric ID
 
     /// MAS レシートなしだが App Store でも配布されているアプリ用 iTunes Lookup 設定
@@ -368,6 +429,15 @@ final class UpdateChecker: ObservableObject {
         "com.microsoft.Outlook",
         "com.microsoft.onenote.mac",
         "com.microsoft.OneDrive",
+        // Microsoft Teams（新クライアント）→ microsoft-teams Cask で追跡。
+        // ※ Homebrew Cask は MAU よりバージョン反映が遅れることがあり、
+        //   その間は「最新」と判定される（cask が追いつくと更新ありになる）。
+        "com.microsoft.teams2",
+        "com.microsoft.teams",
+        // Adobe Acrobat / Reader → armmf.adobe.com の公開マニフェストで追跡。
+        // （他の Adobe CC 本体は公開マニフェストが無いため selfManaged のまま）
+        "com.adobe.Acrobat.Pro",
+        "com.adobe.Reader",
     ]
 
     static let builtinSelfUpdatingPrefixes: [String] = [
@@ -416,36 +486,41 @@ final class UpdateChecker: ObservableObject {
         let webConfig      = builtinWebChecks.first     { app.bundleID.hasPrefix($0.bundleID) }
         let electronConfig = builtinElectronChecks.first { $0.bundleID == app.bundleID }
         let masLookup      = builtinMASLookup.first      { $0.bundleID == app.bundleID }
+        let mauConfig      = builtinMAUChecks.first       { $0.bundleID == app.bundleID }
+        let versionTextConfig = builtinVersionTextChecks.first { $0.bundleID == app.bundleID }
 
         // 独自アップデーター持ちは Cask になくても covered 扱い
         var covered = app.isMAS || app.sparkleURL != nil || cask != nil || selfManaged
                       || webConfig != nil || electronConfig != nil || masLookup != nil
+                      || mauConfig != nil || versionTextConfig != nil
 
         var update: UpdateInfo?
         var homepageURL: URL? = cask?.homepageURL
         if app.isMAS {
             update = await checkMAS(app: app)
-        } else if let url = app.sparkleURL {
-            update = await checkSparkle(app: app, feedURL: url, source: .sparkle)
-            // Sparkle フィードが更新を返さない / 取得失敗した場合でも、Cask が
-            // より新しいバージョンを知っていればそれを採用する（フォールバック）。
-            // 例) Parallels 等は独自/Sparkle アップデーターを持つが、フィードが
-            //     ユーザーのエディション差・地域差・失敗で更新を返さないことがあり、
-            //     その間 Cask の方が新しい安定版を把握している。
+        } else if let mauConfig {
+            // Microsoft Office / Teams: MAU マニフェスト（公式の更新情報源）を最優先。
+            // Homebrew Cask は MAU より反映が遅れるため、ここを先に見ることで
+            // Teams 26106→26120 のような更新を cask 待ちなしに検出できる。
+            update = await checkMAU(app: app, config: mauConfig)
+            // マニフェスト取得失敗時は Cask を保険にする
             if update == nil, let cask {
                 update = await caskVersionUpdate(app: app, cask: cask)
             }
+            homepageURL = cask?.homepageURL ?? mauConfig.homepageURL
+        } else if let vtConfig = versionTextConfig {
+            // Adobe Acrobat 等: 公開マニフェスト（バージョン文字列）で確認
+            update = await checkVersionText(app: app, config: vtConfig)
+            homepageURL = vtConfig.homepageURL ?? cask?.homepageURL
         } else if let cask {
-            if let appcastURL = cask.appcastURL, !selfManaged {
-                // 独自アップデーター持ちには Sparkle appcast を使わない（MAU/Keystone が管理）
-                update = await checkSparkle(app: app, feedURL: appcastURL, source: .homebrewCask)
-                // appcast が更新を返さない場合も Cask バージョン比較でフォールバック
-                if update == nil {
-                    update = await caskVersionUpdate(app: app, cask: cask)
-                }
-            } else {
-                update = await caskVersionUpdate(app: app, cask: cask)
-            }
+            // Homebrew Cask を「最新版」の権威とする（= brew で実際に入るもの）。
+            // アプリ自前の Sparkle フィードはベータ/先行版を返すことがあり
+            // （例: BetterDisplay は Sparkle が 4.4.0、cask 安定版は 4.3.4）、
+            // cask とずれるため cask マッチ時は Sparkle / appcast を使わない。
+            update = await caskVersionUpdate(app: app, cask: cask)
+        } else if let url = app.sparkleURL {
+            // cask に無いアプリのみ、自前 Sparkle フィードで更新を確認する
+            update = await checkSparkle(app: app, feedURL: url, source: .sparkle)
         } else if let config = webConfig {
             // 独自管理アプリでも Web チェックは実行する（更新があれば通知したい）
             update = await checkWebsite(app: app, config: config)
@@ -484,45 +559,119 @@ final class UpdateChecker: ObservableObject {
         return CheckResult(app: app, update: update, covered: covered, selfManaged: selfManaged, homepageURL: homepageURL, metadataURL: cask?.metadataURL)
     }
 
-    /// Cask バージョン（必要なら GitHub Releases）と比較して UpdateInfo を返す。
-    /// GitHub Releases を正式リリースの基準として優先し、取得できなければ Cask に
-    /// フォールバックする。Sparkle 経路からの保険としても呼ばれる。
+    /// Cask バージョンと比較して UpdateInfo を返す。Sparkle 経路の保険としても呼ばれる。
+    ///
+    /// 「最新版」の権威は **Homebrew Cask が提供するバージョン**（= `brew` で
+    /// 実際に入るもの）に置く。GitHub Releases は次の片方向の補正だけに使う:
+    ///   - Cask が PR マージのタイミングで GitHub より「先走った」場合
+    ///     （cask.version > 実リリース）→ GitHub の実リリース版に引き下げる。
+    /// GitHub が Cask より新しくても採用しない。
+    ///   例) BetterDisplay は cask 安定版 4.3.4 に対し GitHub 最新が 4.4.0（先行版）。
+    ///       GitHub を採用すると brew で入らない 4.4.0 を誤通知してしまう。
     private static func caskVersionUpdate(app: AppInfo, cask: CaskEntry) async -> UpdateInfo? {
-        // GitHub Releases API を正式リリースの基準として取得
-        // （Cask は formula PR がマージされるタイミングで「先走り」することがある）
-        let ghResult: (version: String, releaseNotesURL: URL?)?
-        if let repo = cask.githubRepo {
-            ghResult = await checkGitHub(repo: repo)
-        } else {
-            ghResult = nil
+        var latestVersion = cask.version
+        var notesURL      = cask.homepageURL
+
+        if let repo = cask.githubRepo,
+           let gh = await checkGitHub(repo: repo),
+           !isPreRelease(gh.version),
+           isNewer(installed: gh.version, latest: cask.version) {
+            // gh < cask（Cask 先走り）→ 実際にリリース済みの GitHub 版を採用
+            latestVersion = gh.version
+            notesURL      = gh.releaseNotesURL ?? cask.homepageURL
         }
 
-        if let gh = ghResult, !isPreRelease(gh.version),
-           isNewer(installed: app.version, latest: gh.version) {
-            // GitHub Releases を信頼する（Cask より高い数字でも GitHub が正解）
-            return UpdateInfo(
-                appInfo:         app,
-                latestVersion:   gh.version,
-                source:          .homebrewCask,
-                downloadURL:     cask.homepageURL,
-                releaseNotesURL: gh.releaseNotesURL ?? cask.homepageURL
-            )
-        }
-
-        // GitHub が取得できない / GitHub も更新なし → Cask にフォールバック
-        let caskIsNewer = !isPreRelease(cask.version)
-            && caskUpdateAvailable(
+        guard !isPreRelease(latestVersion),
+              caskUpdateAvailable(
                 shortVersion: app.version,
                 buildNumber:  app.buildNumber,
-                caskVersion:  cask.version
-            )
-        guard caskIsNewer else { return nil }
+                caskVersion:  latestVersion
+              )
+        else { return nil }
+
         return UpdateInfo(
             appInfo:         app,
-            latestVersion:   cask.version,
+            latestVersion:   latestVersion,
             source:          .homebrewCask,
             downloadURL:     cask.homepageURL,
-            releaseNotesURL: ghResult?.releaseNotesURL ?? cask.homepageURL
+            releaseNotesURL: notesURL
+        )
+    }
+
+    // MARK: - Microsoft AutoUpdate manifest check
+
+    /// MAU マニフェスト（officecdn の plist）から最新版を取得して比較する。
+    /// マニフェストは複数エントリ（旧バージョン・差分更新の baseline 別）を含むため、
+    /// "Update Version" の最大値を最新とみなす。
+    /// MAU の Update Version はビルド体系（Word=16.109.x、Teams=26120.x）なので、
+    /// インストール版は CFBundleVersion（ビルド）を優先して比較する。
+    private static func checkMAU(app: AppInfo, config: MAUCheckConfig) async -> UpdateInfo? {
+        let urlStr = "\(mauManifestBase)/0409\(config.appID).xml"
+        guard let url = URL(string: urlStr) else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 12)
+        // MAU 相当の User-Agent。URLSession は gzip を自動展開する。
+        req.setValue("Microsoft AutoUpdate/4.73", forHTTPHeaderField: "User-Agent")
+
+        guard
+            let (data, resp) = try? await URLSession.shared.data(for: req),
+            (resp as? HTTPURLResponse)?.statusCode == 200,
+            let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil),
+            let entries = plist as? [[String: Any]]
+        else {
+            mausLog.warning("MAU manifest fetch/parse failed for \(config.appID, privacy: .public)")
+            return nil
+        }
+
+        // "Update Version" の最大値 = 最新版
+        var latest = ""
+        for entry in entries {
+            guard let v = entry["Update Version"] as? String, !v.isEmpty else { continue }
+            if latest.isEmpty || isNewer(installed: latest, latest: v) { latest = v }
+        }
+        guard !latest.isEmpty, !isPreRelease(latest) else { return nil }
+
+        // ビルド（CFBundleVersion）を優先。無ければ short version。
+        let installedRef = app.buildNumber.isEmpty ? app.version : app.buildNumber
+        guard isNewer(installed: installedRef, latest: latest) else { return nil }
+
+        return UpdateInfo(
+            appInfo:         app,
+            latestVersion:   latest,
+            source:          .microsoftAutoUpdate,
+            downloadURL:     config.homepageURL,
+            releaseNotesURL: config.homepageURL
+        )
+    }
+
+    // MARK: - Plain-text version manifest check
+
+    /// バージョン番号だけを返すエンドポイント（例: Acrobat の current_version.txt）を
+    /// 取得し、インストール版の short version と比較する。
+    private static func checkVersionText(app: AppInfo, config: VersionTextCheckConfig) async -> UpdateInfo? {
+        guard let url = URL(string: config.url) else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 12)
+        req.setValue("MAUS/1.0 (macOS)", forHTTPHeaderField: "User-Agent")
+
+        guard
+            let (data, resp) = try? await URLSession.shared.data(for: req),
+            (resp as? HTTPURLResponse)?.statusCode == 200,
+            let raw = String(data: data, encoding: .utf8)
+        else {
+            mausLog.warning("Version-text check failed for \(app.name, privacy: .public) (\(config.url, privacy: .public))")
+            return nil
+        }
+
+        let latest = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !latest.isEmpty, !isPreRelease(latest),
+              isNewer(installed: app.version, latest: latest)
+        else { return nil }
+
+        return UpdateInfo(
+            appInfo:         app,
+            latestVersion:   latest,
+            source:          .website,
+            downloadURL:     config.homepageURL,
+            releaseNotesURL: config.releaseNotesURL ?? config.homepageURL
         )
     }
 
@@ -792,11 +941,18 @@ final class UpdateChecker: ObservableObject {
     /// latest が installed より新しければ true
     /// - componentLimit: 比較するコンポーネント数の上限（デフォルト: 無制限）
     ///   例) 2 を指定すると major.minor だけ比較し、patch/build の差を無視する
-    /// "5.4" vs "5.4.0"         → false（同じ）
-    /// "5.3" vs "5.4.0"         → true （更新あり）
-    /// "6.4.6" vs "6.4.6.50027" → false（ビルド番号差は無視）
-    /// "16.95" vs "16.96.x", limit=2 → true （minor が違う）
-    /// "16.96" vs "16.96.x", limit=2 → false（minor が同じ）
+    ///
+    /// 桁数が違う場合は「短い方の桁数まで」だけ比較する（残りは無視）。
+    /// これは Cask が末尾にビルド番号を足した表記をしていても誤検知しないため:
+    ///   - zoom    : installed "7.0.5 (81138)"（→ 7.0.5）vs cask "7.0.5.81138"
+    ///   - FileMaker: installed "22.0.6"              vs cask "22.0.6.601"
+    ///   - OneDrive : installed "26.078.0426"         vs cask "26.078.0426.xxxx"
+    /// これらは同一リリース（末尾はビルド番号）なので「更新なし」と判定したい。
+    /// 代償として、インストール版が "2025.3" のように極端に粗い場合は
+    /// 真のパッチ更新（2025.3.4.7）を取りこぼすが、誤検知を出すよりは安全側に倒す。
+    /// "5.4" vs "5.4.0"   → false（共通の 5.4 まで同じ）
+    /// "5.3" vs "5.4.0"   → true
+    /// "16.96" vs "16.96.x", limit=2 → false
     static func isNewer(installed: String, latest: String, componentLimit: Int = .max) -> Bool {
         let lhs = versionComponents(installed)
         let rhs = versionComponents(latest)

@@ -2,6 +2,17 @@
 
 [English](CHANGELOG.md)
 
+## v1.1.1
+
+### 改善
+- アプリが Homebrew Cask にマッチする場合は cask バージョンを「最新版」の権威とし、アプリ自前の Sparkle フィード（ベータ/先行版を配信することがある）は参照しないように変更。Sparkle は cask に無いアプリ専用に。
+- GitHub Releases は cask が実リリースより先走った場合の引き下げ補正にのみ使用（cask より上には引き上げない）。
+- Microsoft Office（Word / Excel / PowerPoint / Outlook / OneNote）と Teams を Microsoft AutoUpdate のマニフェストから直接検出。Homebrew cask の反映を待たず即座に更新ありに表示（アプリのビルド番号と比較）。
+- Adobe Acrobat / Acrobat Reader を Adobe 公開の ARM バージョンマニフェストから検出（他の Creative Cloud アプリは公開マニフェストが無いため独自管理のまま）。
+
+### 修正
+- BetterDisplay が Sparkle フィードのベータ版（4.4.0）を、安定版 cask（4.3.4）に対して誤通知する問題
+
 ## v1.1.0
 
 ### 改善
