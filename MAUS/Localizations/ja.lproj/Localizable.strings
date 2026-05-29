@@ -87,6 +87,7 @@
 
 /* Release Notes button tooltip on each update row */
 "row.releaseNotes.help" = "リリースノートを見る";
+"row.metadata.help" = "Homebrew で詳細を見る（formulae.brew.sh）";
 
 /* Snooze submenu: 1 day */
 "row.defer.1day" = "1日スヌーズ";
@@ -155,3 +156,12 @@
 
 /* Tooltip: click icon/name to open the app */
 "card.open.help" = "クリックしてアプリを開く";
+
+/* Update source badge: Microsoft AutoUpdate */
+"source.microsoftAutoUpdate" = "Microsoft AutoUpdate";
+
+/* MAUS self-update banner: label badge */
+"selfUpdate.label" = "アップデートあり";
+
+/* MAUS self-update banner: download button */
+"selfUpdate.download" = "ダウンロード";

@@ -87,6 +87,7 @@
 
 /* Release Notes button tooltip on each update row */
 "row.releaseNotes.help" = "View Release Notes";
+"row.metadata.help" = "View on Homebrew (formulae.brew.sh)";
 
 /* Snooze submenu: 1 day */
 "row.defer.1day" = "Snooze for 1 Day";
@@ -155,3 +156,12 @@
 
 /* Tooltip: click icon/name to open the app */
 "card.open.help" = "Click to open the app";
+
+/* Update source badge: Microsoft AutoUpdate */
+"source.microsoftAutoUpdate" = "Microsoft AutoUpdate";
+
+/* MAUS self-update banner: label badge */
+"selfUpdate.label" = "Update Available";
+
+/* MAUS self-update banner: download button */
+"selfUpdate.download" = "Download";

@@ -21,10 +21,11 @@ struct AppInfo: Identifiable, Hashable, Sendable {
 // MARK: - UpdateSource
 
 enum UpdateSource: String, Sendable {
-    case appStore     = "App Store"
-    case sparkle      = "Sparkle"
-    case homebrewCask = "Homebrew Cask"
-    case website      = "Web"
+    case appStore            = "App Store"
+    case sparkle             = "Sparkle"
+    case homebrewCask        = "Homebrew Cask"
+    case website             = "Web"
+    case microsoftAutoUpdate = "Microsoft AutoUpdate"
 }
 
 // MARK: - UpdateInfo
@@ -50,6 +51,7 @@ struct AppEntry: Identifiable, Sendable {
     let update: UpdateInfo?         // nil = 更新なし / 更新検知不能
     let coverage: CoverageKind
     let homepageURL: URL?
+    let metadataURL: URL?           // formulae.brew.sh/cask/{token}（Cask 追跡アプリのみ）
 
     var hasUpdate: Bool { update != nil }
 

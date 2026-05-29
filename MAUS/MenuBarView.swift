@@ -39,8 +39,9 @@ struct MenuBarView: View {
             Spacer()
 
             // 今すぐ確認ボタン（確認中はスピナーに切り替え）
+            // force: true → インメモリ Cask キャッシュを破棄して必ず再取得
             Button {
-                Task { await checker.check() }
+                Task { await checker.check(force: true) }
             } label: {
                 Group {
                     if checker.isChecking {
@@ -128,12 +129,29 @@ struct MenuBarView: View {
         .padding(.vertical, 28)
     }
 
+    /// MAUS 自身の更新（他アプリとは別にバナーで最上部に表示）
+    private var selfUpdate: UpdateInfo? {
+        checker.updates.first { $0.appInfo.bundleID == "com.nautic.MAUS" }
+    }
+
+    /// MAUS 自身を除いた更新リスト
+    private var thirdPartyUpdates: [UpdateInfo] {
+        checker.updates.filter { $0.appInfo.bundleID != "com.nautic.MAUS" }
+    }
+
     private var updateList: some View {
         ScrollView {
             VStack(spacing: 0) {
-                ForEach(checker.updates) { update in
+                // MAUS 自己更新バナー（最上部に目立たせて表示）
+                if let su = selfUpdate {
+                    MAUSSelfUpdateBanner(update: su)
+                    if !thirdPartyUpdates.isEmpty {
+                        Divider()
+                    }
+                }
+                ForEach(thirdPartyUpdates) { update in
                     UpdateRowView(update: update)
-                    if update.id != checker.updates.last?.id {
+                    if update.id != thirdPartyUpdates.last?.id {
                         Divider().padding(.leading, 56)
                     }
                 }
@@ -178,6 +196,7 @@ struct AllAppsContent: View {
         switch filter {
         case .all:         return apps
         case .updates:     return apps.filter { $0.hasUpdate }
+        case .selfManaged: return apps.filter { $0.coverage == .selfManaged }
         case .unsupported: return apps.filter { $0.coverage == .unsupported }
         }
     }
@@ -248,12 +267,13 @@ struct AllAppsContent: View {
 }
 
 enum AppListFilter: CaseIterable {
-    case all, updates, unsupported
+    case all, updates, selfManaged, unsupported
 
     var label: String {
         switch self {
         case .all:         return String(localized: "filter.all")
         case .updates:     return String(localized: "filter.updates")
+        case .selfManaged: return String(localized: "filter.selfManaged")
         case .unsupported: return String(localized: "filter.unsupported")
         }
     }
@@ -325,6 +345,16 @@ struct AllAppCard: View {
                     .buttonStyle(.bordered)
                     .controlSize(.mini)
                     .help(String(localized: "row.releaseNotes.help"))
+                }
+                if let url = entry.metadataURL {
+                    Button { openURL(url) } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.mini)
+                    .help(String(localized: "row.metadata.help"))
                 }
             }
         }
@@ -500,6 +530,20 @@ struct AllAppRow: View {
                 .controlSize(.regular)
                 .buttonStyle(.bordered)
                 .help(String(localized: "row.releaseNotes.help"))
+            }
+
+            // Metadata（formulae.brew.sh/cask/{token}）
+            if let url = entry.metadataURL {
+                Button {
+                    openURL(url)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                .controlSize(.regular)
+                .buttonStyle(.bordered)
+                .help(String(localized: "row.metadata.help"))
             }
         }
         .padding(.horizontal, 20)
@@ -697,6 +741,64 @@ struct AllAppRow: View {
     ]
 }
 
+// MARK: - MAUSSelfUpdateBanner
+
+/// MAUS 自身に更新がある場合に最上部に表示するバナー
+struct MAUSSelfUpdateBanner: View {
+    let update: UpdateInfo
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HStack(spacing: 12) {
+            // MAUS アイコン
+            Image(nsImage: NSWorkspace.shared.icon(forFile: update.appInfo.path.path))
+                .resizable()
+                .frame(width: 36, height: 36)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
+                    Text("MAUS")
+                        .font(.system(size: 13, weight: .semibold))
+                    Text(String(localized: "selfUpdate.label"))
+                        .font(.system(size: 10, weight: .medium))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(Color.accentColor.opacity(0.15))
+                        .foregroundStyle(Color.accentColor)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                }
+                HStack(spacing: 4) {
+                    Text(update.currentVersion)
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "arrow.right")
+                        .imageScale(.small)
+                        .foregroundStyle(.secondary)
+                    Text(update.latestVersion)
+                        .foregroundStyle(.primary)
+                        .fontWeight(.medium)
+                }
+                .font(.caption)
+            }
+
+            Spacer(minLength: 8)
+
+            // GitHub Releases ページを開く
+            if let url = update.releaseNotesURL {
+                Button(String(localized: "selfUpdate.download")) {
+                    openURL(url)
+                }
+                .controlSize(.small)
+                .buttonStyle(.borderedProminent)
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color.accentColor.opacity(0.07))
+    }
+}
+
 // MARK: - UpdateRowView
 
 struct UpdateRowView: View {
@@ -753,10 +855,11 @@ struct UpdateRowView: View {
     private var sourceBadge: some View {
         let key: String
         switch update.source {
-        case .appStore:     key = "source.appStore"
-        case .sparkle:      key = "source.sparkle"
-        case .homebrewCask: key = "source.homebrewCask"
-        case .website:      key = "source.website"
+        case .appStore:            key = "source.appStore"
+        case .sparkle:             key = "source.sparkle"
+        case .homebrewCask:        key = "source.homebrewCask"
+        case .website:             key = "source.website"
+        case .microsoftAutoUpdate: key = "source.microsoftAutoUpdate"
         }
         return Text(String(localized: String.LocalizationValue(key)))
             .font(.system(size: 9, weight: .medium))
@@ -769,10 +872,11 @@ struct UpdateRowView: View {
 
     private var badgeColor: Color {
         switch update.source {
-        case .appStore:     return .blue
-        case .sparkle:      return .green
-        case .homebrewCask: return .orange
-        case .website:      return .purple
+        case .appStore:            return .blue
+        case .sparkle:             return .green
+        case .homebrewCask:        return .orange
+        case .website:             return .purple
+        case .microsoftAutoUpdate: return .cyan
         }
     }
 
@@ -836,6 +940,13 @@ struct UpdateRowView: View {
             openWithUpdater()
         case .website:
             if let url = update.downloadURL { openURL(url) }
+        case .microsoftAutoUpdate:
+            // Microsoft AutoUpdate を起動してアップデートを適用する
+            if let action = AllAppRow.updaterAction(for: update.appInfo.bundleID) {
+                action()
+            } else if let url = update.downloadURL {
+                openURL(url)
+            }
         }
     }
 

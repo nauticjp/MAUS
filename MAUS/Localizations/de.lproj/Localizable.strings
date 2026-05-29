@@ -112,3 +112,7 @@
 
 /* Tooltip: click icon/name to open the app */
 "card.open.help" = "Klicken, um die App zu öffnen";
+
+"source.microsoftAutoUpdate" = "Microsoft AutoUpdate";
+"selfUpdate.label" = "Update verfügbar";
+"selfUpdate.download" = "Herunterladen";

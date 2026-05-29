@@ -107,3 +107,7 @@
 
 /* Tooltip: click icon/name to open the app */
 "card.open.help" = "点击打开应用";
+
+"source.microsoftAutoUpdate" = "Microsoft AutoUpdate";
+"selfUpdate.label" = "有可用更新";
+"selfUpdate.download" = "下载";

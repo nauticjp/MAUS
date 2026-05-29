@@ -1,6 +1,6 @@
 <svg id="menubar-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
             <!-- 塗りつぶしなし、線のみのシンプルな構成 (ここは既存の太さ48のまま) -->
-            <g stroke="currentColor" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <g stroke="black" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none">
               <!-- 縦線 -->
               <path d="M256,110 L256,330"/>
               <!-- 矢印の傘 -->

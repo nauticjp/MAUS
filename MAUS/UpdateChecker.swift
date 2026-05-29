@@ -1,6 +1,13 @@
 import Foundation
 import Combine
 import UserNotifications
+import os
+
+// MARK: - Logging
+
+/// ネットワーク取得や検知失敗を記録するロガー。
+/// Console.app で subsystem "com.nautic.MAUS" / category "detection" を絞り込むと確認できる。
+let mausLog = Logger(subsystem: "com.nautic.MAUS", category: "detection")
 
 // MARK: - UpdateChecker
 
@@ -51,12 +58,18 @@ final class UpdateChecker: ObservableObject {
 
     // MARK: - Main check loop
 
-    func check() async {
+    /// アップデートを確認する。
+    /// - Parameter force: true の場合、インメモリ Cask キャッシュを無視して必ず再取得する。
+    ///   「今すぐ確認」ボタンから呼ぶ場合は true を渡す。
+    func check(force: Bool = false) async {
         guard !isChecking else { return }
         isChecking = true
         defer { isChecking = false }
 
-        await CaskIndex.shared.loadIfNeeded()
+        let caskMaxAge: TimeInterval = force ? 0 : TimeInterval(checkIntervalHours * 3_600)
+
+        // Cask インデックスを事前取得する（Microsoft Office・Adobe を含む大半のアプリの基準）
+        await CaskIndex.shared.loadIfNeeded(maxAge: caskMaxAge)
 
         let apps = Self.filterCompanions(Self.filterWebApps(AppScanner.scan()))
 
@@ -75,15 +88,17 @@ final class UpdateChecker: ObservableObject {
         // CheckResult → AppEntry に変換して統合リストを構築
         allApps = results.map { r in
             let coverage: AppEntry.CoverageKind =
-                r.app.isMAS    ? .monitored  :   // MAS は selfManaged プレフィックスより優先
-                r.selfManaged  ? .selfManaged :
-                r.covered      ? .monitored  :
-                                 .unsupported
+                r.update != nil ? .monitored  :   // 更新を検知できた → 確実に監視中
+                r.app.isMAS     ? .monitored  :   // MAS は selfManaged プレフィックスより優先
+                r.selfManaged   ? .selfManaged :
+                r.covered       ? .monitored  :
+                                  .unsupported
             return AppEntry(
                 app:        r.app,
                 update:     r.update,
                 coverage:   coverage,
-                homepageURL: r.homepageURL
+                homepageURL: r.homepageURL,
+                metadataURL: r.metadataURL
             )
         }
         .sorted { $0.app.name < $1.app.name }
@@ -158,6 +173,14 @@ final class UpdateChecker: ObservableObject {
             homepageURL:     URL(string: "https://jp.yamaha.com/support/updates/tools-for-urx-c-ur-c-mac.html"),
             releaseNotesURL: URL(string: "https://jp.yamaha.com/support/updates/tools-for-urx-c-ur-c-mac.html")
         ),
+
+        // ─────────────────────────────────────────────────────────────────────
+        // Adobe CC アプリ群は Web チェックを撤去した（2026-05 改修）。
+        // helpx.adobe.com のリリースノートページは構造が変わり、見出しの
+        // "AppName X.Y" 形式が一致しなくなったため検知が常に失敗していた。
+        // Adobe 各アプリは Creative Cloud デスクトップアプリが自動更新するため、
+        // isSelfUpdating() による .selfManaged 扱い（Creative Cloud 起動）に一本化する。
+        // ─────────────────────────────────────────────────────────────────────
     ]
 
     // MARK: - Electron check configs
@@ -177,6 +200,12 @@ final class UpdateChecker: ObservableObject {
             bundleID:    "com.github.GitHubClient",
             githubRepo:  "desktop/desktop",
             homepageURL: URL(string: "https://desktop.github.com")
+        ),
+        // MAUS 自身: GitHub Releases から最新バージョンを確認する
+        ElectronCheckConfig(
+            bundleID:    "com.nautic.MAUS",
+            githubRepo:  selfRepo,
+            homepageURL: URL(string: "https://github.com/\(selfRepo)/releases/latest")
         ),
     ]
 
@@ -324,11 +353,21 @@ final class UpdateChecker: ObservableObject {
     // MARK: - Self-managing app detection
 
     /// 組み込みの独自アップデーターバンドル ID プレフィックス（設定画面で参照）
-    /// com.microsoft. プレフィックスを持つが MAU を使わず Cask / MAS で追跡できるアプリ
+    /// com.microsoft. プレフィックスを持つが MAU を使わず Cask / MAS で追跡できるアプリ。
+    /// Office アプリは Homebrew Cask（microsoft-word 等）に名前照合で一致するため、
+    /// .selfManaged 扱いを外して Cask 経由のバージョン比較で更新を検知する。
     static let builtinSelfManagedExclusions: Set<String> = [
         "com.microsoft.VSCode",           // VS Code → 組み込み updater だが Cask で追跡可能
         "com.microsoft.rdc.macos",        // Windows App → Cask / MAS で追跡可能
         "com.fujitsu.pfu.ScanSnapHome",   // ScanSnap Home → Cask で追跡可能（コンパニオン除外で付属 app は非表示）
+        // Microsoft Office: microsoft-word / -excel / -powerpoint / -outlook /
+        // -onenote / onedrive の各 Cask に名前照合で一致する。
+        "com.microsoft.Word",
+        "com.microsoft.Excel",
+        "com.microsoft.Powerpoint",
+        "com.microsoft.Outlook",
+        "com.microsoft.onenote.mac",
+        "com.microsoft.OneDrive",
     ]
 
     static let builtinSelfUpdatingPrefixes: [String] = [
@@ -365,13 +404,16 @@ final class UpdateChecker: ObservableObject {
         // これらのアプリは独自のバックグラウンドアップデーターが常に最新を保つため、
         // Cask に beta バージョンが掲載されていても誤通知しない。
         if builtinAutoUpdaters.contains(app.bundleID) {
-            return CheckResult(app: app, update: nil, covered: true, selfManaged: false, homepageURL: nil)
+            return CheckResult(app: app, update: nil, covered: true, selfManaged: false, homepageURL: nil, metadataURL: nil)
         }
 
         let selfManaged = isSelfUpdating(bundleID: app.bundleID)
 
         let cask           = await CaskIndex.shared.lookup(bundleID: app.bundleID, appName: app.name)
-        let webConfig      = builtinWebChecks.first     { $0.bundleID == app.bundleID }
+        // webConfig は完全一致 OR プレフィックス一致で検索する。
+        // Adobe CC 等は年ごとに bundle ID サフィックスが変わる（例: com.adobe.PremierePro.26）ため
+        // config に登録した ID がアプリの bundle ID のプレフィックスであれば一致とみなす。
+        let webConfig      = builtinWebChecks.first     { app.bundleID.hasPrefix($0.bundleID) }
         let electronConfig = builtinElectronChecks.first { $0.bundleID == app.bundleID }
         let masLookup      = builtinMASLookup.first      { $0.bundleID == app.bundleID }
 
@@ -385,55 +427,24 @@ final class UpdateChecker: ObservableObject {
             update = await checkMAS(app: app)
         } else if let url = app.sparkleURL {
             update = await checkSparkle(app: app, feedURL: url, source: .sparkle)
+            // Sparkle フィードが更新を返さない / 取得失敗した場合でも、Cask が
+            // より新しいバージョンを知っていればそれを採用する（フォールバック）。
+            // 例) Parallels 等は独自/Sparkle アップデーターを持つが、フィードが
+            //     ユーザーのエディション差・地域差・失敗で更新を返さないことがあり、
+            //     その間 Cask の方が新しい安定版を把握している。
+            if update == nil, let cask {
+                update = await caskVersionUpdate(app: app, cask: cask)
+            }
         } else if let cask {
             if let appcastURL = cask.appcastURL, !selfManaged {
                 // 独自アップデーター持ちには Sparkle appcast を使わない（MAU/Keystone が管理）
                 update = await checkSparkle(app: app, feedURL: appcastURL, source: .homebrewCask)
+                // appcast が更新を返さない場合も Cask バージョン比較でフォールバック
+                if update == nil {
+                    update = await caskVersionUpdate(app: app, cask: cask)
+                }
             } else {
-                // Microsoft 系は MAU とのバージョン体系のズレが大きいため major.minor のみ比較
-                let limit = app.bundleID.hasPrefix("com.microsoft.") ? 2 : Int.max
-
-                // GitHub Releases API を正式リリースの基準として取得
-                // （Cask は formula PR がマージされるタイミングで「先走り」することがある）
-                let ghResult: (version: String, releaseNotesURL: URL?)?
-                if let repo = cask.githubRepo {
-                    ghResult = await checkGitHub(repo: repo)
-                } else {
-                    ghResult = nil
-                }
-
-                if let gh = ghResult, !isPreRelease(gh.version),
-                   isNewer(installed: app.version, latest: gh.version, componentLimit: limit) {
-                    // GitHub Releases を信頼する（Cask より高い数字でも GitHub が正解）
-                    update = UpdateInfo(
-                        appInfo:         app,
-                        latestVersion:   gh.version,
-                        source:          .homebrewCask,
-                        downloadURL:     cask.homepageURL,
-                        releaseNotesURL: gh.releaseNotesURL ?? cask.homepageURL
-                    )
-                } else {
-                    // GitHub が取得できない / GitHub も更新なし → Cask にフォールバック
-                    let caskIsNewer = !isPreRelease(cask.version)
-                        && isNewer(installed: app.version, latest: cask.version, componentLimit: limit)
-                    if caskIsNewer {
-                        // Sonos 等は CFBundleShortVersionString と CFBundleVersion で体系が異なり
-                        // Cask が後者を追跡することがある。
-                        // → ビルド番号でも古い場合のみ更新と判定し、誤検知を防ぐ。
-                        let buildAlsoNewer = app.buildNumber.isEmpty
-                            || isNewer(installed: app.buildNumber, latest: cask.version, componentLimit: limit)
-                        if buildAlsoNewer {
-                            let notesURL = ghResult?.releaseNotesURL ?? cask.homepageURL
-                            update = UpdateInfo(
-                                appInfo:         app,
-                                latestVersion:   cask.version,
-                                source:          .homebrewCask,
-                                downloadURL:     cask.homepageURL,
-                                releaseNotesURL: notesURL
-                            )
-                        }
-                    }
-                }
+                update = await caskVersionUpdate(app: app, cask: cask)
             }
         } else if let config = webConfig {
             // 独自管理アプリでも Web チェックは実行する（更新があれば通知したい）
@@ -470,7 +481,49 @@ final class UpdateChecker: ObservableObject {
                 update = devMateUpdate
             }
         }
-        return CheckResult(app: app, update: update, covered: covered, selfManaged: selfManaged, homepageURL: homepageURL)
+        return CheckResult(app: app, update: update, covered: covered, selfManaged: selfManaged, homepageURL: homepageURL, metadataURL: cask?.metadataURL)
+    }
+
+    /// Cask バージョン（必要なら GitHub Releases）と比較して UpdateInfo を返す。
+    /// GitHub Releases を正式リリースの基準として優先し、取得できなければ Cask に
+    /// フォールバックする。Sparkle 経路からの保険としても呼ばれる。
+    private static func caskVersionUpdate(app: AppInfo, cask: CaskEntry) async -> UpdateInfo? {
+        // GitHub Releases API を正式リリースの基準として取得
+        // （Cask は formula PR がマージされるタイミングで「先走り」することがある）
+        let ghResult: (version: String, releaseNotesURL: URL?)?
+        if let repo = cask.githubRepo {
+            ghResult = await checkGitHub(repo: repo)
+        } else {
+            ghResult = nil
+        }
+
+        if let gh = ghResult, !isPreRelease(gh.version),
+           isNewer(installed: app.version, latest: gh.version) {
+            // GitHub Releases を信頼する（Cask より高い数字でも GitHub が正解）
+            return UpdateInfo(
+                appInfo:         app,
+                latestVersion:   gh.version,
+                source:          .homebrewCask,
+                downloadURL:     cask.homepageURL,
+                releaseNotesURL: gh.releaseNotesURL ?? cask.homepageURL
+            )
+        }
+
+        // GitHub が取得できない / GitHub も更新なし → Cask にフォールバック
+        let caskIsNewer = !isPreRelease(cask.version)
+            && caskUpdateAvailable(
+                shortVersion: app.version,
+                buildNumber:  app.buildNumber,
+                caskVersion:  cask.version
+            )
+        guard caskIsNewer else { return nil }
+        return UpdateInfo(
+            appInfo:         app,
+            latestVersion:   cask.version,
+            source:          .homebrewCask,
+            downloadURL:     cask.homepageURL,
+            releaseNotesURL: ghResult?.releaseNotesURL ?? cask.homepageURL
+        )
     }
 
     // MARK: - Web check
@@ -491,7 +544,10 @@ final class UpdateChecker: ObservableObject {
                 in: body, range: NSRange(body.startIndex..., in: body)
             ),
             let range = Range(match.range(at: 1), in: body)
-        else { return nil }
+        else {
+            mausLog.warning("Web check failed for \(app.name, privacy: .public) (\(config.url, privacy: .public)): no version match")
+            return nil
+        }
 
         let latest = String(body[range])
         guard !isPreRelease(latest), isNewer(installed: app.version, latest: latest) else { return nil }
@@ -583,11 +639,26 @@ final class UpdateChecker: ObservableObject {
         else { return nil }
 
         let ns = "http://www.andymatuschak.org/xml-namespaces/sparkle"
-        guard let enclosure = firstItem.elements(forName: "enclosure").first else { return nil }
+        let enclosure = firstItem.elements(forName: "enclosure").first
 
-        let buildVer = enclosure.attribute(forLocalName: "version",            uri: ns)?.stringValue ?? ""
-        let shortVer = enclosure.attribute(forLocalName: "shortVersionString", uri: ns)?.stringValue ?? buildVer
-        let dlURLStr = enclosure.attribute(forName: "url")?.stringValue ?? ""
+        // バージョンは複数の場所に書かれうる。優先順位をつけてフォールバックする:
+        //   1. <enclosure sparkle:shortVersionString="..." sparkle:version="...">（属性）
+        //   2. <item> 直下の子要素 <sparkle:shortVersionString> / <sparkle:version>
+        //   3. <title> 内の数値（例 "Version 5.11.6" / "5.11.6"）
+        // 多くの appcast は (2) の子要素形式を使うため、(1) だけだと取りこぼす。
+        let encBuild = enclosure?.attribute(forLocalName: "version",            uri: ns)?.stringValue ?? ""
+        let encShort = enclosure?.attribute(forLocalName: "shortVersionString", uri: ns)?.stringValue ?? ""
+
+        let childShort = firstItem.elements(forLocalName: "shortVersionString", uri: ns).first?.stringValue ?? ""
+        let childBuild = firstItem.elements(forLocalName: "version",            uri: ns).first?.stringValue ?? ""
+
+        let titleVer = firstItem.elements(forName: "title").first?.stringValue
+            .flatMap { Self.extractVersionToken(from: $0) } ?? ""
+
+        let shortVer = [encShort, childShort, titleVer].first { !$0.isEmpty } ?? ""
+        let buildVer = [encBuild, childBuild].first { !$0.isEmpty } ?? ""
+
+        let dlURLStr = enclosure?.attribute(forName: "url")?.stringValue ?? ""
 
         // <sparkle:releaseNotesLink> を優先、なければ <link> タグにフォールバック
         let rnStr = firstItem.elements(forLocalName: "releaseNotesLink", uri: ns).first?.stringValue
@@ -618,7 +689,10 @@ final class UpdateChecker: ObservableObject {
         guard
             let (data, _) = try? await URLSession.shared.data(for: req),
             let xmlDoc    = try? XMLDocument(data: data, options: [])
-        else { return nil }
+        else {
+            mausLog.warning("Sparkle fetch failed for \(app.name, privacy: .public) (\(feedURL.absoluteString, privacy: .public))")
+            return nil
+        }
         return parseSparkleXML(app: app, xmlDoc: xmlDoc, source: source)
     }
 
@@ -667,10 +741,18 @@ final class UpdateChecker: ObservableObject {
             let tagName = json["tag_name"] as? String,
             !(json["prerelease"] as? Bool ?? false),
             !(json["draft"]      as? Bool ?? false)
-        else { return nil }
+        else {
+            mausLog.warning("GitHub Releases fetch failed for repo \(repo, privacy: .public)")
+            return nil
+        }
 
-        // "v1.2.3" → "1.2.3"（プレフィックスを除去）
-        let version = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName
+        // タグからバージョン番号を抽出する。
+        //   "v1.2.3"         → "1.2.3"
+        //   "release-3.4.13" → "3.4.13"（GitHub Desktop 形式）
+        //   "1.2.3"          → "1.2.3"
+        // 数値が無ければ素のタグ（"v" だけ除去）にフォールバック。
+        let version = extractVersionToken(from: tagName)
+            ?? (tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName)
         let htmlURL = (json["html_url"] as? String).flatMap(URL.init(string:))
         return (version: version, releaseNotesURL: htmlURL)
     }
@@ -681,22 +763,27 @@ final class UpdateChecker: ObservableObject {
     /// 例: "5.4.0 (1234)"  → [5, 4, 0]
     ///     "3.2"            → [3, 2]
     ///     "2024.1"         → [2024, 1]
-    ///     "80.2.56513"     → [80, 2]   （56513 ≥ 10000 → ビルド番号とみなして打ち切り）
-    ///     "16.96.25050411" → [16, 96]  （同上）
-    ///     "6.4.6.50027"    → [6, 4, 6] （同上）
+    ///     "0.4.13+1"       → [0, 4, 13]  （"+" 以降のビルドメタデータを無視）
+    ///     "26.3.3-57507"   → [26, 3, 3]  （"-" 以降を無視）
+    ///     "16.109.26052523"→ [16, 109, 26052523]（大きなビルドセグメントも保持）
     private static func versionComponents(_ raw: String) -> [Int] {
         var v = raw.trimmingCharacters(in: .whitespaces)
         // "1.2.3 (456)" → "1.2.3"（カッコ内ビルド番号を除去）
         if let r = v.range(of: " (") { v = String(v[v.startIndex..<r.lowerBound]) }
         // "1.2.3-beta" → "1.2.3"（ダッシュ以降を除去）
         if let r = v.range(of: "-") { v = String(v[v.startIndex..<r.lowerBound]) }
+        // "0.4.13+1" → "0.4.13"（セムバーのビルドメタデータ "+" 以降を除去）
+        if let r = v.range(of: "+") { v = String(v[v.startIndex..<r.lowerBound]) }
         // "1.2.3 build4" → "1.2.3"（スペース以降を除去）
         if let r = v.range(of: " ") { v = String(v[v.startIndex..<r.lowerBound]) }
-        // コンポーネントが 10,000 以上になったらビルド番号とみなして打ち切る
+        // ドット区切りの各コンポーネントから先頭の数字列を取り出す。
+        // （"13rc1" や "13_1" のような表記ゆれでも先頭の数値 13 を拾えるようにし、
+        //  Office の大きなビルドセグメント "16.109.26052523" も保持する。
+        //  先頭が数字でないコンポーネントに当たった時点で打ち切る）
         var result: [Int] = []
         for part in v.split(separator: ".") {
-            guard let n = Int(part) else { break }
-            if n >= 10_000 { break }
+            let digits = part.prefix { $0.isNumber }
+            guard let n = Int(digits) else { break }
             result.append(n)
         }
         return result
@@ -724,6 +811,44 @@ final class UpdateChecker: ObservableObject {
             if lhs[i] > rhs[i] { return false }
         }
         return false  // 共通コンポーネントが全て同じ → 更新なし
+    }
+
+    /// インストール済みアプリと Cask バージョンを比較し、更新があるか判定する。
+    ///
+    /// Cask の `version` は CFBundleShortVersionString 体系のことも、
+    /// CFBundleVersion（ビルド番号）体系のこともある:
+    ///   - Chrome: short="146.0.7680.178" / build="7680.178" / cask="147.0.7727.56"
+    ///             → cask は short 体系（先頭 147≒146）。short と比較すべき。
+    ///   - Sonos : short="17.2"           / build≈"90.0…"     / cask="90.0-77070"
+    ///             → cask は build 体系（先頭 90＝build の 90）。build と比較すべき。
+    ///
+    /// 先頭コンポーネントが Cask に「明確に近い」方（short か build）を基準に選んで
+    /// 比較する。これにより、short だけで比較すると Sonos が誤検知し、
+    /// build だけで比較すると Chrome を取りこぼす、という両方の罠を回避する。
+    static func caskUpdateAvailable(shortVersion: String, buildNumber: String, caskVersion: String) -> Bool {
+        let caskHead  = versionComponents(caskVersion).first
+        let shortHead = versionComponents(shortVersion).first
+        let buildHead = versionComponents(buildNumber).first
+
+        // build が Cask 体系に short より明確に近い場合のみ build と比較する。
+        // （同点や僅差のときは short を優先 → 既存の正常検知を変えない）
+        if let c = caskHead, let s = shortHead, let b = buildHead,
+           abs(b - c) < abs(s - c) {
+            return isNewer(installed: buildNumber, latest: caskVersion)
+        }
+        return isNewer(installed: shortVersion, latest: caskVersion)
+    }
+
+    /// 任意のテキストから最初の「ドット区切りバージョン番号」を抜き出す。
+    /// 例) "Version 5.11.6" → "5.11.6" / "Transmit 5.11" → "5.11" / "Update" → nil
+    /// Sparkle appcast の <title> からバージョンを拾うフォールバックに使う。
+    static func extractVersionToken(from text: String) -> String? {
+        guard
+            let regex = try? NSRegularExpression(pattern: #"\d+(?:\.\d+)+"#),
+            let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+            let range = Range(match.range, in: text)
+        else { return nil }
+        return String(text[range])
     }
 
     /// beta / alpha / RC / プレビュー版を除外する
@@ -767,4 +892,5 @@ private struct CheckResult {
     let covered:     Bool
     let selfManaged: Bool   // 独自アップデーター管理（Cask 比較対象外）
     let homepageURL: URL?   // Cask homepage（パネルのリンクボタン用）
+    let metadataURL: URL?   // formulae.brew.sh/cask/{token}（Cask 追跡アプリのみ）
 }
