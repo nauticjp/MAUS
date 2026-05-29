@@ -1,25 +1,27 @@
 # Changelog
 
+[日本語版 (Japanese)](CHANGELOG.ja.md)
+
 ## v1.1.0
 
-### 改善
-- Homebrew Cask の照合を大幅強化
-  - bundle ID を artifacts（quit / signal / pkgutil / launchctl）から抽出して照合
-  - cask の .app 名も名前インデックスに追加し、表記ゆれに対応
-  - `@` 付き固定版（例: parallels@20）より素のトークン（parallels）を優先
-- Sparkle 対応を改善
-  - appcast のバージョンを enclosure 属性 → item 子要素 → title の順でフォールバック取得
-  - Sparkle が更新を返さない場合は Cask 比較へフォールバック
-- バージョン比較を堅牢化
-  - `0.4.13+1` などビルドメタデータ付き表記を正しく解析
-  - short / build どちらの体系かを判定して比較（Sonos 等の誤検知を解消）
-- formulae.brew.sh の Cask メタデータページへの ⓘ リンクを追加
-- GitHub Releases のタグ解析を改善（`release-3.4.13` 形式に対応）
-- Cask キャッシュの有効期間をチェック間隔に揃え、誤検知防止のため latest / プレビュー版を除外
+### Improvements
+- Greatly improved Homebrew Cask matching
+  - Extract bundle IDs from artifacts (quit / signal / pkgutil / launchctl) for matching
+  - Also index the cask's `.app` name to handle naming variations
+  - Prefer the plain token (e.g. `parallels`) over pinned versions (e.g. `parallels@20`)
+- Better Sparkle support
+  - Resolve the appcast version with fallbacks: enclosure attribute → item child element → title
+  - Fall back to Cask comparison when Sparkle returns no update
+- More robust version comparison
+  - Correctly parse versions with build metadata such as `0.4.13+1`
+  - Detect whether the cask tracks the short or build version and compare accordingly (fixes false positives like Sonos)
+- Added an ⓘ link to the formulae.brew.sh Cask metadata page
+- Improved GitHub Releases tag parsing (supports the `release-3.4.13` format)
+- Aligned the Cask cache lifetime with the check interval, and excluded `latest` / pre-release versions to prevent false detections
 
-### 修正
-- Google Chrome / LM Studio / Parallels Desktop / Microsoft Office 等が検出されない問題
-- Sonos がビルド番号の体系差で誤って更新ありと表示される問題
+### Fixes
+- Fixed apps not being detected, including Google Chrome / LM Studio / Parallels Desktop / Microsoft Office
+- Fixed Sonos being incorrectly flagged as having an update due to a version/build scheme mismatch
 
 ## v1.0.0
-- 初回リリース
+- Initial release
