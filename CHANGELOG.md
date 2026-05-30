@@ -2,6 +2,11 @@
 
 [日本語版 (Japanese)](CHANGELOG.ja.md)
 
+## v1.1.2
+
+### Fixes
+- Fixed Microsoft Office / Teams staying flagged as "update available" after they were already updated. The Microsoft AutoUpdate manifest is now the sole source of truth for these apps; the Homebrew cask fallback (which compared the short version against the cask's build-style version and always reported an update) has been removed.
+
 ## v1.1.1
 
 ### Improvements

@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md)
 
+## v1.1.2
+
+### 修正
+- Microsoft Office / Teams を更新済みなのに「更新あり」のままになる問題を修正。これらは Microsoft AutoUpdate マニフェストのみを情報源とし、誤検知の原因だった Homebrew cask フォールバック（short版を cask の build版と比較して常に更新ありと判定）を廃止しました。
+
 ## v1.1.1
 
 ### 改善

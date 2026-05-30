@@ -499,14 +499,14 @@ final class UpdateChecker: ObservableObject {
         if app.isMAS {
             update = await checkMAS(app: app)
         } else if let mauConfig {
-            // Microsoft Office / Teams: MAU マニフェスト（公式の更新情報源）を最優先。
-            // Homebrew Cask は MAU より反映が遅れるため、ここを先に見ることで
-            // Teams 26106→26120 のような更新を cask 待ちなしに検出できる。
+            // Microsoft Office / Teams: MAU マニフェスト（公式の更新情報源）のみを信頼する。
+            // ここで Cask にフォールバックしてはいけない:
+            //   MAU の Update Version はビルド体系（16.109.26052523）。一方アプリの
+            //   short version は "16.109.2"。Cask 版も build 体系のため、cask 比較は
+            //   short "16.109.2" vs cask "16.109.26052523" で常に「更新あり」と誤検知する。
+            //   MAU が「最新」と判定した（nil）場合はそれを尊重して更新なしとする。
+            // マニフェスト取得失敗時も Cask は使わない（誤検知より「表示なし」が安全）。
             update = await checkMAU(app: app, config: mauConfig)
-            // マニフェスト取得失敗時は Cask を保険にする
-            if update == nil, let cask {
-                update = await caskVersionUpdate(app: app, cask: cask)
-            }
             homepageURL = cask?.homepageURL ?? mauConfig.homepageURL
         } else if let vtConfig = versionTextConfig {
             // Adobe Acrobat 等: 公開マニフェスト（バージョン文字列）で確認
